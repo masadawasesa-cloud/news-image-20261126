@@ -17,11 +17,19 @@ SOURCE = os.path.join(HERE, "entry.png")
 
 
 def main() -> int:
+    if not os.path.isfile(SOURCE):
+        print(f"error: {SOURCE} is missing from the repository", file=sys.stderr)
+        return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, "entry.png")
     shutil.copyfile(SOURCE, target)
-    print(f"wrote {target} ({os.path.getsize(target)} bytes)")
+    written = os.path.getsize(target)
+    if written != os.path.getsize(SOURCE):
+        print(f"error: copied file is {written} bytes, source is "
+              f"{os.path.getsize(SOURCE)}", file=sys.stderr)
+        return 1
+    print(f"wrote {target} ({written} bytes)")
     return 0
 
 
